@@ -1,13 +1,14 @@
-# BLE Car Key Demo
+# Car Key Compatibility Debug Tool
 
-A phone acts as a car key; an nRF52840 board acts as the car. The phone proves it holds a
-hardware-backed private key, unlocked by a fingerprint or face, before the car opens.
+A test setup for debugging Bluetooth LE compatibility between phones and a digital car key receiver.
+An Android app acts as the key and an nRF52840 board acts as the car. The app shows every message,
+the board logs its side, and a sniffer capture shows what went over the air.
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
-> **Learning project.** The flow is inspired by public descriptions of digital car keys.
-> It is **not** an implementation of the CCC Digital Key specification, is not compatible with
-> it, and must not be used to protect a real vehicle.
+> **Learning project.** It uses its own small protocol, inspired by public descriptions of digital
+> car keys. It is **not** an implementation of the CCC Digital Key specification, cannot test CCC
+> products, and must not be used to protect a real vehicle.
 
 ## What it shows
 
@@ -97,11 +98,45 @@ west twister -T firmware/tests -p native_sim
 You need an nRF52840 DK and a phone with Android 10 or later and an enrolled strong biometric.
 Step-by-step instructions: [docs/demo.md](docs/demo.md).
 
+## Debugging phone compatibility with a sniffer
+
+Phones differ in how they scan, connect and open L2CAP channels. The app log and the serial log each
+show one side; an over-the-air capture (for example with an Ellisys Bluetooth analyzer) shows which
+side stopped following the exchange. This demo does not encrypt the link, so every layer can be read
+without a link key.
+
+**Decode one layer at a time.** The first layer that looks wrong is where to start:
+
+| Layer | What to check in the capture | If it is wrong |
+|---|---|---|
+| Advertising | Flags and the 128-bit service UUID; device name in the scan response | The phone's scan filter never matches |
+| Connection | `CONNECT_IND`, then feature, data length and PHY exchanges | Unanswered procedure, or a disconnect with a reason code |
+| GATT | Read of the PSM characteristic: 2 bytes, little-endian | Wrong PSM, or service data cached by the phone |
+| L2CAP signaling (CID `0x0005`) | Credit-based connection request `0x14` and response `0x15`: PSM, MTU, MPS, credits, result | The channel is refused, or stalls without credits |
+| L2CAP data (CID `0x0040`-`0x007F`) | Each message fits in one K-frame | The car does not reassemble segmented messages |
+| Application | Version, type and length, then the order HELLO, CHALLENGE, COMMAND, RESULT | See [docs/protocol.md](docs/protocol.md) |
+
+For example, HELLO starts like this inside the L2CAP frame:
+
+```
+1E 00   L2CAP length: 30
+40 00   Channel ID (assigned per connection)
+1C 00   SDU length: 28
+01      Protocol version
+10      Type: HELLO
+00 18   Payload length: 24, then key ID (8) and phone nonce (16)
+```
+
+**Compare phones.** Capture the same steps (connect, pair, unlock, lock) with a phone that works and
+one that does not, line both up at `CONNECT_IND`, and look for the first difference. Match the
+capture to the serial log at *Phone connected* and *Message channel open*.
+
 ## Status
 
 - [x] Protocol, firmware and app source
-- [ ] CI build and tests green
+- [x] CI build and tests green
 - [ ] End-to-end run on hardware
+- [ ] Sniffer captures compared across phones
 - [ ] Demo video
 
 ## Possible next steps
