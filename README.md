@@ -137,12 +137,23 @@ capture to the serial log at *Phone connected* and *Message channel open*.
 - [x] CI build and tests green
 - [ ] End-to-end run on hardware
 - [ ] Sniffer captures compared across phones
+- [ ] Capture and simulate tool
 - [ ] Demo video
 
-## Possible next steps
+## Next step: capture, then simulate
 
-NFC tap for a phone that is out of battery, UWB distance checks against relay attacks, key sharing
-with limited rights, and message encryption.
+The plan is to turn this project into a tool that captures a real exchange and plays it back:
+
+1. **Capture** the traffic between a phone and a car with a sniffer.
+2. **Extract** how the car behaves: reply times, packet sizes, message order and disconnects.
+3. **Simulate** that car on the nRF52840 board, which sends packets with the same timing and sizes.
+4. **Adapt and test** the app against the simulated car, without needing the car itself.
+
+Nonces and signatures will be generated fresh each time, because the protocol rejects replayed ones.
+This is planned work and is not available yet.
+
+Later ideas: NFC tap for a phone that is out of battery, UWB distance checks against relay attacks,
+key sharing with limited rights, and message encryption.
 
 ## License
 
