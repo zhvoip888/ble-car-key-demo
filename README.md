@@ -101,7 +101,7 @@ Step-by-step instructions: [docs/demo.md](docs/demo.md).
 ## Debugging phone compatibility with a sniffer
 
 Phones differ in how they scan, connect and open L2CAP channels. The app log and the serial log each
-show one side; an over-the-air capture (for example with an Ellisys Bluetooth analyzer) shows which
+show one side; an over-the-air capture shows which
 side stopped following the exchange. This demo does not encrypt the link, so every layer can be read
 without a link key.
 
