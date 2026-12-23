@@ -1,0 +1,7 @@
+tests:
+  ble_car_key.core:
+    platform_allow: native_sim
+    integration_platforms:
+      - native_sim
+    extra_args: EXTRA_CONF_FILE=../../crypto.conf
+    tags: crypto
