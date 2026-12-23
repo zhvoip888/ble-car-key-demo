@@ -1,0 +1,8 @@
+build/
+twister-out*/
+.gradle/
+.idea/
+.kotlin/
+local.properties
+*.apk
+*.hex
