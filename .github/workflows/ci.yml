@@ -39,7 +39,8 @@ jobs:
           python-version: "3.11"
       - uses: zephyrproject-rtos/action-zephyr-setup@v1
         with:
-          app-path: workspace/firmware
+          base-path: workspace
+          app-path: firmware
           toolchains: arm-zephyr-eabi
       - name: Protocol tests
         working-directory: workspace
