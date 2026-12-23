@@ -101,9 +101,8 @@ Step-by-step instructions: [docs/demo.md](docs/demo.md).
 ## Debugging phone compatibility with a sniffer
 
 Phones differ in how they scan, connect and open L2CAP channels. The app log and the serial log each
-show one side; an over-the-air capture shows which
-side stopped following the exchange. This demo does not encrypt the link, so every layer can be read
-without a link key.
+show one side; an over-the-air capture shows which side stopped following the exchange. This demo
+does not encrypt the link, so every layer can be read without a link key.
 
 **Decode one layer at a time.** The first layer that looks wrong is where to start:
 
@@ -137,19 +136,30 @@ capture to the serial log at *Phone connected* and *Message channel open*.
 - [x] CI build and tests green
 - [ ] End-to-end run on hardware
 - [ ] Sniffer captures compared across phones
-- [ ] Capture and simulate tool
+- [ ] nRF52840 as sniffer and packet simulator
 - [ ] Demo video
 
-## Next step: capture, then simulate
+## Next step: nRF52840 as sniffer and packet simulator
 
-The plan is to turn this project into a tool that captures a real exchange and plays it back:
+The plan is to use the same low-cost board in two roles:
 
-1. **Capture** the traffic between a phone and a car with a sniffer.
+| Role | Firmware | What it does |
+|---|---|---|
+| Sniffer | nRF Sniffer for Bluetooth LE, with Wireshark | Captures the traffic between a phone and a car |
+| Simulator | This project | Plays the car, sending packets with the captured timing and sizes |
+
+1. **Capture** a phone and a car with the board as sniffer.
 2. **Extract** how the car behaves: reply times, packet sizes, message order and disconnects.
-3. **Simulate** that car on the nRF52840 board, which sends packets with the same timing and sizes.
-4. **Adapt and test** the app against the simulated car, without needing the car itself.
+3. **Simulate** that car with the board, so the problem can be repeated without the car.
+4. **Adapt and test** the app against the simulated car.
 
-Nonces and signatures will be generated fresh each time, because the protocol rejects replayed ones.
+One board has one radio, so it takes one role at a time. A second board can capture while the first
+one simulates.
+
+Limits: the sniffer follows one connection and can miss packets. Encrypted content needs the link
+key; without it, only timing, sizes and order are visible. Nonces and signatures are generated fresh
+each time, because the protocol rejects replayed ones.
+
 This is planned work and is not available yet.
 
 Later ideas: NFC tap for a phone that is out of battery, UWB distance checks against relay attacks,
