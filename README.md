@@ -156,8 +156,11 @@ The plan is to use the same low-cost board in two roles:
 One board has one radio, so it takes one role at a time. A second board can capture while the first
 one simulates.
 
-Encrypted content needs the link key; without it, only timing, sizes and order are visible. Nonces and
-signatures are generated fresh each time, because the protocol rejects replayed ones.
+Encrypted links can be decoded with the LTK, which can be read from the phone's Bluetooth HCI log. The
+capture must include the start of encryption. Use only your own test devices, and never publish a log
+that contains an LTK.
+
+Nonces and signatures are generated fresh each time, because the protocol rejects replayed ones.
 
 This is planned work and is not available yet.
 
