@@ -1,5 +1,5 @@
 sample:
-  name: BLE car key demo
+  name: Car key compatibility debug tool
 tests:
   app.ble_car_key:
     platform_allow: nrf52840dk/nrf52840
